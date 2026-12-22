@@ -1,7 +1,61 @@
-// Modal bersama untuk lightbox & jurnal
-const dlg = document.getElementById('modal');
+// Modal bersama untuk lightbox galeri & baca jurnal
+const backdrop = document.getElementById('modal');
+const card = backdrop.querySelector('.modal-card');
 const body = document.getElementById('modalBody');
-dlg.querySelector('.modal-close').onclick = () => dlg.close();
-dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // klik latar menutup
-export function openModal(html) { body.innerHTML = html; dlg.showModal(); }
-export const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+const closeBtn = backdrop.querySelector('.modal-close');
+
+let lastFocused = null;
+let isOpen = false;
+let clearTimer = 0;
+
+function onKeyDown(e) {
+  if (e.key === 'Escape' && isOpen) closeModal();
+}
+
+export function openModal(html, { variant = 'default', labelledBy = '' } = {}) {
+  clearTimeout(clearTimer);
+  lastFocused = document.activeElement;
+  body.innerHTML = html;
+  card.dataset.variant = variant;
+  if (labelledBy) backdrop.setAttribute('aria-labelledby', labelledBy);
+  else backdrop.removeAttribute('aria-labelledby');
+  card.scrollTop = 0;
+
+  if (!isOpen) {
+    isOpen = true;
+    document.body.classList.add('modal-open');
+    document.addEventListener('keydown', onKeyDown);
+  }
+  backdrop.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => {
+    backdrop.classList.add('is-open');
+    closeBtn.focus({ preventScroll: true });
+  });
+}
+
+export function closeModal() {
+  if (!isOpen) return;
+  isOpen = false;
+  backdrop.classList.remove('is-open');
+  backdrop.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+  document.removeEventListener('keydown', onKeyDown);
+  clearTimer = setTimeout(() => {
+    if (!isOpen) body.innerHTML = '';
+  }, 400);
+  if (lastFocused && typeof lastFocused.focus === 'function') {
+    lastFocused.focus({ preventScroll: true });
+  }
+}
+
+closeBtn.addEventListener('click', closeModal);
+backdrop.addEventListener('click', e => {
+  if (e.target === backdrop) closeModal();
+});
+
+export const fmtDate = d =>
+  new Date(d + 'T00:00:00').toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });

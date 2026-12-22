@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,21 +7,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem('nt:theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
   <div class="bg" aria-hidden="true"></div>
+  <canvas id="bgParticles" class="particles" aria-hidden="true"></canvas>
   <div class="scrollbar" id="scrollbar" aria-hidden="true"></div>
 
   <!-- Navigasi melayang -->
   <nav class="nav glass" aria-label="Navigasi bagian">
-    <a href="#beranda">Beranda</a>
-    <a href="#hari-ini">Hari Ini</a>
-    <a href="#perjalanan">Perjalanan</a>
-    <a href="#galeri">Galeri</a>
-    <a href="#jurnal">Jurnal</a>
-    <a href="#musik">Musik</a>
-    <a href="#pojok">Pojok</a>
+    <div class="nav-links">
+      <a href="#beranda">Beranda</a>
+      <a href="#hari-ini">Hari Ini</a>
+      <a href="#perjalanan">Perjalanan</a>
+      <a href="#galeri">Galeri</a>
+      <a href="#jurnal">Jurnal</a>
+      <a href="#musik">Musik</a>
+    </div>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode Terang / Gelap">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
   </nav>
 
   <main>
@@ -48,8 +61,11 @@
 
     <section id="galeri">
       <h2>Galeri Kenangan</h2>
-      <div id="galleryFilters" class="chips" role="group" aria-label="Filter momen"></div>
-      <div id="galleryGrid" class="polaroids"></div>
+      <p class="lead">Pilih folder kategori untuk membuka dan melihat foto kenangan yang keluar dari dalamnya.</p>
+      <div id="galleryBrowser" class="gallery-browser">
+        <div id="galleryShelf" class="folder-shelf" role="region" aria-label="Folder kategori galeri"></div>
+        <div id="galleryStage" class="folder-stage" aria-live="polite" hidden></div>
+      </div>
     </section>
 
     <section id="jurnal">
@@ -61,25 +77,17 @@
       <h2>Lagu Kita</h2>
       <div id="player" class="player glass"></div>
     </section>
-
-    <section id="pojok">
-      <h2>Pojok Kita</h2>
-      <p class="lead">Pesan dan reaksi di sini tersimpan lokal di browser perangkat ini (localStorage). Tidak dikirim ke server dan tidak terlihat di perangkat lain.</p>
-      <div class="corner">
-        <div id="loveNotes" class="glass card"></div>
-        <div id="capsule" class="glass card capsule"></div>
-        <div id="visitors" class="glass card"></div>
-      </div>
-    </section>
   </main>
 
   <footer class="foot">Dibuat dengan sayang · 2026</footer>
 
   <!-- Modal bersama (lightbox & baca jurnal) -->
-  <dialog id="modal" class="modal glass">
-    <button class="modal-close" aria-label="Tutup">×</button>
-    <div id="modalBody"></div>
-  </dialog>
+  <div id="modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card glass" role="document">
+      <button type="button" class="modal-close" aria-label="Tutup">&times;</button>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
 
   <script type="module" src="./js/main.js"></script>
 </body>
