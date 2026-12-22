@@ -26,7 +26,7 @@ initGallery($('galleryMediaTabs'), $('galleryShelf'), $('galleryStage'), {
 initJournal($('journalList'), entries);
 initMusicPlayer($('player'), tracks);
 initSurprise($('surpriseCard'), surpriseConfig);
-initClockQuotesBg($('clockCard'), $('quoteCard'), $('themeToggle'), $('heroClock'));
+initClockQuotesBg($('clockCard'), $('quoteCard'), $('themeToggle'), $('heroClock'), $('heroDate'));
 
 // Tandai menu aktif sesuai bagian yang terlihat + scroll halus tab aktif di mobile
 const links = [...document.querySelectorAll('.nav a')];

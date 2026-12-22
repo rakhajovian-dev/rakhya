@@ -1,8 +1,46 @@
-// Jam digital, quotes acak, dark/light toggle, dan background dinamis (waktu + hari) dengan override preview
+// Kontrol suasana tema, quotes acak, jam + tanggal hero real-time terkunci ke zona waktu Asia/Jakarta (WIB, UTC+7)
 import { periods, dayNames, periodFor, getThemePalette } from '../data/themeSchedule.js';
 import { quotes } from '../data/quotesData.js';
 
 const THEME_KEY = 'nt:theme';
+const TIME_ZONE = 'Asia/Jakarta';
+const WEEKDAY_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+const wibTimeFmt = new Intl.DateTimeFormat('en-US', {
+  timeZone: TIME_ZONE,
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+const wibDateFmt = new Intl.DateTimeFormat('id-ID', {
+  timeZone: TIME_ZONE,
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+export function getWibParts(date = new Date()) {
+  const parts = {};
+  for (const p of wibTimeFmt.formatToParts(date)) {
+    if (p.type !== 'literal') parts[p.type] = p.value;
+  }
+  const hour = Number(parts.hour) % 24;
+  const minute = Number(parts.minute);
+  const second = Number(parts.second);
+  const day = WEEKDAY_MAP[parts.weekday] ?? 0;
+  return {
+    hour,
+    minute,
+    second,
+    day,
+    clockText: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`,
+    dateText: wibDateFmt.format(date),
+  };
+}
 
 function loadThemeMode() {
   try {
@@ -18,27 +56,26 @@ function saveThemeMode(mode) {
   } catch { /* abaikan jika storage diblokir */ }
 }
 
-export function initClockQuotesBg(clockEl, quoteEl, toggleBtn, heroClockEl) {
+export function initClockQuotesBg(clockEl, quoteEl, toggleBtn, heroClockEl, heroDateEl) {
   let ovP = null;
   let ovD = null;
   let mode = loadThemeMode();
   let lastKey = '';
 
   const root = document.documentElement;
-  const p2 = n => String(n).padStart(2, '0');
 
+  // Kartu "Hari Ini" hanya berisi kontrol tema, suasana, dan hari (tanpa jam duplikat)
   clockEl.innerHTML = `
     <div class="clock-head">
-      <div>
-        <div class="clock-time"><span data-hm></span><small data-s></small></div>
-        <div class="clock-date" data-date></div>
+      <div class="clock-heading">
+        <h3>Suasana &amp; Tema</h3>
+        <div class="clock-per" data-per></div>
       </div>
       <div class="mode-switch" role="group" aria-label="Mode tampilan">
         <button type="button" class="chip" data-mode="light" aria-pressed="true">Terang</button>
         <button type="button" class="chip" data-mode="dark" aria-pressed="false">Gelap</button>
       </div>
     </div>
-    <div class="clock-per" data-per></div>
     <div class="chips tiny" data-pre role="group" aria-label="Preview suasana">
       ${['auto', ...Object.keys(periods)].map(k => `<button type="button" class="chip" data-p="${k}" aria-pressed="${k === 'auto'}">${k === 'auto' ? 'Otomatis' : periods[k].label}</button>`).join('')}
     </div>
@@ -61,9 +98,9 @@ export function initClockQuotesBg(clockEl, quoteEl, toggleBtn, heroClockEl) {
   }
 
   // Terapkan warna latar, aksen, mode terang/gelap, dan beri tahu modul partikel
-  function applyTheme(now) {
-    const per = ovP ?? periodFor(now.getHours());
-    const day = ovD ?? now.getDay();
+  function applyTheme(wib) {
+    const per = ovP ?? periodFor(wib.hour);
+    const day = ovD ?? wib.day;
     const key = `${mode}|${per}|${day}`;
     const modeLabel = mode === 'dark' ? ' · Gelap' : ' · Terang';
     q('[data-per]').textContent =
@@ -89,23 +126,14 @@ export function initClockQuotesBg(clockEl, quoteEl, toggleBtn, heroClockEl) {
     if (nextMode !== 'light' && nextMode !== 'dark') return;
     mode = nextMode;
     saveThemeMode(mode);
-    applyTheme(new Date());
+    applyTheme(getWibParts(new Date()));
   }
 
   function tick() {
-    const n = new Date();
-    const hm = `${p2(n.getHours())}:${p2(n.getMinutes())}`;
-    const sec = p2(n.getSeconds());
-    q('[data-hm]').textContent = hm;
-    q('[data-s]').textContent = sec;
-    if (heroClockEl) heroClockEl.textContent = `${hm}:${sec}`;
-    q('[data-date]').textContent = n.toLocaleDateString('id-ID', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-    applyTheme(n);
+    const wib = getWibParts(new Date());
+    if (heroClockEl) heroClockEl.textContent = wib.clockText;
+    if (heroDateEl) heroDateEl.textContent = wib.dateText;
+    applyTheme(wib);
   }
 
   if (toggleBtn) {

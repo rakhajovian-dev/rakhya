@@ -1,25 +1,58 @@
-// Counter kebersamaan berkelanjutan (sebelum, tepat, dan setelah 26 Des 2026) + timeline 4 fase
+// Counter kebersamaan berkelanjutan (terkunci ke zona waktu Asia/Jakarta / WIB) + timeline 4 fase
 import { couple, phases } from '../data/coupleStory.js';
 
 const DAY = 864e5;
-const start = new Date(couple.startDate + 'T00:00:00');
-const sixMonths = new Date(couple.milestoneDate + 'T00:00:00');
+const TIME_ZONE = 'Asia/Jakarta';
+const wibYmdFmt = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
-// Hitung selisih bulan kalender penuh + sisa hari (akurat untuk jumlah hari berbeda tiap bulan)
-function monthsAndDays(from, to) {
-  if (to < from) return [0, 0];
-  let m = (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
-  let anchor = new Date(from.getFullYear(), from.getMonth() + m, from.getDate());
-  if (anchor > to) {
-    m--;
-    anchor = new Date(from.getFullYear(), from.getMonth() + m, from.getDate());
-  }
-  const d = Math.floor((to - anchor) / DAY);
-  return [Math.max(m, 0), Math.max(d, 0)];
+// Konversi tanggal ke tengah malam UTC murni berdasarkan kalender Asia/Jakarta
+function ymdToUtcMs(y, m, d) {
+  return Date.UTC(y, m - 1, d);
 }
 
-function addMonths(date, months) {
-  return new Date(date.getFullYear(), date.getMonth() + months, date.getDate());
+function parseYmd(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return { y, m, d };
+}
+
+function getTodayWib() {
+  const parts = {};
+  for (const p of wibYmdFmt.formatToParts(new Date())) {
+    if (p.type !== 'literal') parts[p.type] = p.value;
+  }
+  return { y: Number(parts.year), m: Number(parts.month), d: Number(parts.day) };
+}
+
+const startYmd = parseYmd(couple.startDate);
+const sixMonthYmd = parseYmd(couple.milestoneDate);
+const startMs = ymdToUtcMs(startYmd.y, startYmd.m, startYmd.d);
+const sixMonthMs = ymdToUtcMs(sixMonthYmd.y, sixMonthYmd.m, sixMonthYmd.d);
+
+function addMonthsMs(fromYmd, months) {
+  const total = fromYmd.y * 12 + (fromYmd.m - 1) + months;
+  const y = Math.floor(total / 12);
+  const m = (total % 12) + 1;
+  const maxDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return ymdToUtcMs(y, m, Math.min(fromYmd.d, maxDay));
+}
+
+// Hitung selisih bulan kalender penuh + sisa hari (akurat mengikuti panjang bulan kalender WIB)
+function monthsAndDays(fromYmd, toYmd) {
+  const toMs = ymdToUtcMs(toYmd.y, toYmd.m, toYmd.d);
+  if (toMs < startMs) return [0, 0];
+  let m = (toYmd.y - fromYmd.y) * 12 + (toYmd.m - fromYmd.m);
+  let anchorMs = addMonthsMs(fromYmd, m);
+  if (anchorMs > toMs) {
+    m--;
+    anchorMs = addMonthsMs(fromYmd, m);
+  }
+  const d = Math.floor((toMs - anchorMs) / DAY);
+  return [Math.max(m, 0), Math.max(d, 0)];
 }
 
 export function initCounter(el) {
@@ -31,23 +64,23 @@ export function initCounter(el) {
   const q = s => el.querySelector(s);
 
   const render = () => {
-    const now = new Date();
-    const totalDays = Math.max(0, Math.floor((now - start) / DAY));
-    const [m, d] = monthsAndDays(start, now);
+    const today = getTodayWib();
+    const todayMs = ymdToUtcMs(today.y, today.m, today.d);
+    const totalDays = Math.max(0, Math.floor((todayMs - startMs) / DAY));
+    const [m, d] = monthsAndDays(startYmd, today);
 
     q('[data-days]').textContent = totalDays;
     q('[data-md]').textContent = `${m}b ${d}h`;
 
-    if (now < sixMonths) {
-      const left = Math.max(1, Math.ceil((sixMonths - now) / DAY));
-      const pct = Math.min(100, Math.max(0, ((now - start) / (sixMonths - start)) * 100));
+    if (todayMs < sixMonthMs) {
+      const left = Math.max(1, Math.round((sixMonthMs - todayMs) / DAY));
+      const pct = Math.min(100, Math.max(0, ((todayMs - startMs) / (sixMonthMs - startMs)) * 100));
       q('[data-ms]').textContent = `${left} hari menuju 6 bulan (26 Des 2026)`;
       q('[data-bar]').style.width = pct.toFixed(1) + '%';
       q('[data-pct]').textContent = `${Math.round(pct)}% perjalanan menuju milestone 6 bulan`;
       return;
     }
 
-    // Tepat pada 6 bulan (26 Des 2026)
     if (m === 6 && d === 0) {
       q('[data-ms]').textContent = 'Selamat 6 bulan bersama! (26 Des 2026)';
       q('[data-bar]').style.width = '100%';
@@ -55,12 +88,11 @@ export function initCounter(el) {
       return;
     }
 
-    // Setelah 6 bulan: terus berjalan & hitung mundur menuju anniversary bulan berikutnya
     const nextM = m + 1;
-    const prevAnniv = addMonths(start, m);
-    const nextAnniv = addMonths(start, nextM);
-    const daysToNext = Math.max(1, Math.ceil((nextAnniv - now) / DAY));
-    const pct = Math.min(100, Math.max(0, ((now - prevAnniv) / (nextAnniv - prevAnniv)) * 100));
+    const prevAnnivMs = addMonthsMs(startYmd, m);
+    const nextAnnivMs = addMonthsMs(startYmd, nextM);
+    const daysToNext = Math.max(1, Math.round((nextAnnivMs - todayMs) / DAY));
+    const pct = Math.min(100, Math.max(0, ((todayMs - prevAnnivMs) / (nextAnnivMs - prevAnnivMs)) * 100));
     const labelText = d === 0
       ? `Selamat ${m} bulan bersama!`
       : `Sudah ${m} bulan ${d} hari bersama`;
