@@ -1,63 +1,110 @@
-// Galeri kenangan berbentuk Folder 3D Liquid Glass per kategori + efek foto keluar (pop-out) + modal
-import { openModal, fmtDate } from './modal.js';
+// Galeri Foto & Galeri Video dengan tab pemisah, Folder 3D Liquid Glass, pop-out, & preview proporsional
+import { fmtDate } from './modal.js';
+import { openPhotoModal, openVideoModal } from './videoPlayerModal.js';
 
-export function initGallery(shelfEl, stageEl, categories, photos) {
-  if (!shelfEl || !stageEl) return;
+const safeSrc = path => encodeURI(path);
+
+export function initGallery(tabsEl, shelfEl, stageEl, { photoFolders, photoItems, videoFolders, videoItems }) {
+  if (!tabsEl || !shelfEl || !stageEl) return;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mediaMode = 'photo'; // 'photo' | 'video'
   let active = null;
   let openTimer = 0;
   let closeTimer = 0;
+  let switchModeTimer = 0;
   let lastFolderBtn = null;
 
-  const indexedPhotos = photos.map((p, i) => ({ ...p, i }));
-  const itemsFor = cat =>
-    cat === 'Semua' ? indexedPhotos : indexedPhotos.filter(p => p.category === cat);
+  const getData = () =>
+    mediaMode === 'photo'
+      ? { folders: photoFolders, items: photoItems.map((p, i) => ({ ...p, i })), unit: 'foto' }
+      : { folders: videoFolders, items: videoItems.map((v, i) => ({ ...v, i })), unit: 'video' };
 
-  const countLabel = n => `${n} foto`;
+  const itemsFor = (cat, items) => (cat === 'Semua' ? items : items.filter(x => x.category === cat));
+  const countLabel = (n, unit) => `${n} ${unit}`;
 
-  // Render pratinjau kartu mini di dalam saku folder
-  const renderPeeks = items => {
-    const sample = items.slice(0, 3);
+  // Render tab pemisah Galeri Foto vs Galeri Video
+  const renderTabs = () => {
+    tabsEl.innerHTML = `
+      <button type="button" role="tab" class="media-tab" data-media="photo" aria-selected="${mediaMode === 'photo'}">
+        <span aria-hidden="true">🖼️</span> Galeri Foto
+        <span class="tab-count">${photoItems.length}</span>
+      </button>
+      <button type="button" role="tab" class="media-tab" data-media="video" aria-selected="${mediaMode === 'video'}">
+        <span aria-hidden="true">🎬</span> Galeri Video
+        <span class="tab-count">${videoItems.length}</span>
+      </button>`;
+  };
+
+  // Render pratinjau kartu mini di dalam saku folder 3D
+  const renderPeeks = (subset, isVideo) => {
+    const sample = subset.slice(0, 3);
     if (!sample.length) {
-      return `<span class="peek-card peek-empty" style="--p-rot:0deg;--p-x:0px;--p-y:0px;--p-i:0">📷</span>`;
+      return `<span class="peek-card" style="--p-rot:0deg;--p-x:0px;--p-y:0px;--p-i:0" aria-hidden="true"><span class="peek-icon">${isVideo ? '🎬' : '📷'}</span></span>`;
     }
     const count = sample.length;
     return sample
-      .map((p, idx) => {
+      .map((item, idx) => {
         const offset = idx - (count - 1) / 2;
         const rot = offset * 8;
         const x = offset * 14;
         const y = Math.abs(offset) * 5;
+        if (isVideo) {
+          return `
+            <span class="peek-card peek-video" style="--p-rot:${rot}deg;--p-x:${x}px;--p-y:${y}px;--p-i:${idx}" aria-hidden="true">
+              <span class="peek-icon">${item.icon || '🎬'}</span>
+              <span class="peek-play">▶</span>
+            </span>`;
+        }
         return `
           <span class="peek-card" style="--p-rot:${rot}deg;--p-x:${x}px;--p-y:${y}px;--p-i:${idx}" aria-hidden="true">
-            <span class="peek-icon">${p.icon || '📷'}</span>
-            <img src="${p.src}" alt="" loading="lazy" onerror="this.remove()">
+            <span class="peek-icon">${item.icon || '📷'}</span>
+            <img src="${safeSrc(item.src)}" alt="" loading="lazy" onerror="this.remove()">
           </span>`;
       })
       .join('');
   };
 
-  const renderPolaroid = (p, n, globalDelayIdx = n) => `
-    <button type="button" class="polaroid pop-out" data-i="${p.i}" style="--tilt:${(n % 2 ? 1 : -1) * (1 + (n % 3))}deg;--stagger:${Math.min(globalDelayIdx, 10) * 55}ms">
-      <div class="photo">
-        <span class="photo-icon" aria-hidden="true">${p.icon || '📷'}</span>
-        <img src="${p.src}" alt="${p.caption}" loading="lazy" onerror="this.remove()">
-      </div>
-      <div class="cap">${p.caption}</div>
-      <time>${fmtDate(p.date)}</time>
-    </button>`;
+  const renderCard = (item, n, delayIdx, isVideo) => {
+    const tilt = (n % 2 ? 1 : -1) * (1 + (n % 3));
+    const stagger = Math.min(delayIdx, 12) * 45;
+    if (isVideo) {
+      return `
+        <button type="button" class="polaroid video-card pop-out" data-i="${item.i}" data-kind="video" style="--tilt:${tilt}deg;--stagger:${stagger}ms">
+          <div class="photo video-thumb">
+            <span class="photo-icon" aria-hidden="true">${item.icon || '🎬'}</span>
+            <video src="${safeSrc(item.src)}#t=0.4" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>
+            <span class="play-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
+            </span>
+          </div>
+          <div class="cap">${item.caption}</div>
+          <time>${fmtDate(item.date)}</time>
+        </button>`;
+    }
+    return `
+      <button type="button" class="polaroid pop-out" data-i="${item.i}" data-kind="photo" style="--tilt:${tilt}deg;--stagger:${stagger}ms">
+        <div class="photo">
+          <span class="photo-icon" aria-hidden="true">${item.icon || '📷'}</span>
+          <img src="${safeSrc(item.src)}" alt="${item.caption}" loading="lazy" onerror="this.remove()">
+        </div>
+        <div class="cap">${item.caption}</div>
+        <time>${fmtDate(item.date)}</time>
+      </button>`;
+  };
 
-  const renderShelf = () => {
-    shelfEl.innerHTML = categories
+  const renderShelf = (markIn = false) => {
+    const { folders, items, unit } = getData();
+    const isVideo = mediaMode === 'video';
+    shelfEl.innerHTML = folders
       .map(cat => {
-        const items = itemsFor(cat);
-        const icon = cat === 'Semua' ? '✨' : (items[0]?.icon || '📁');
+        const subset = itemsFor(cat, items);
+        const icon = cat === 'Semua' ? (isVideo ? '🎞️' : '✨') : (subset[0]?.icon || (isVideo ? '🎬' : '📁'));
         const isCurrent = active === cat;
         return `
           <button
             type="button"
-            class="folder-card${isCurrent ? ' is-active' : ''}"
+            class="folder-card${isCurrent ? ' is-active' : ''}${markIn ? ' in' : ''}"
             data-cat="${cat}"
             aria-expanded="${isCurrent}"
             aria-pressed="${isCurrent}"
@@ -68,12 +115,12 @@ export function initGallery(shelfEl, stageEl, categories, photos) {
                 <span class="folder-tab"></span>
               </span>
               <span class="folder-peek" aria-hidden="true">
-                ${renderPeeks(items)}
+                ${renderPeeks(subset, isVideo)}
               </span>
               <span class="folder-front">
                 <span class="folder-front-top">
                   <span class="folder-emblem" aria-hidden="true">${icon}</span>
-                  <span class="folder-count">${countLabel(items.length)}</span>
+                  <span class="folder-count">${countLabel(subset.length, unit)}</span>
                 </span>
                 <span class="folder-label">${cat}</span>
                 <span class="folder-hint">Ketuk untuk membuka</span>
@@ -94,38 +141,39 @@ export function initGallery(shelfEl, stageEl, categories, photos) {
   };
 
   const renderStage = cat => {
-    const items = itemsFor(cat);
-    const icon = cat === 'Semua' ? '✨' : (items[0]?.icon || '📁');
+    const { folders, items, unit } = getData();
+    const isVideo = mediaMode === 'video';
+    const subset = itemsFor(cat, items);
+    const icon = cat === 'Semua' ? (isVideo ? '🎞️' : '✨') : (subset[0]?.icon || (isVideo ? '🎬' : '📁'));
     let bodyHtml = '';
 
-    if (!items.length) {
-      bodyHtml = `<p class="gallery-empty glass">Belum ada kenangan di folder ini.</p>`;
+    if (!subset.length) {
+      bodyHtml = `<p class="gallery-empty glass">Belum ada ${unit} di folder ini.</p>`;
     } else if (cat === 'Semua') {
-      const groupNames = categories.filter(c => c !== 'Semua');
+      const groupNames = folders.filter(c => c !== 'Semua');
       const known = new Set(groupNames);
-      const extraGroups = [...new Set(items.map(p => p.category).filter(c => !known.has(c)))];
+      const extraGroups = [...new Set(subset.map(x => x.category).filter(c => !known.has(c)))];
       const allGroups = [...groupNames, ...extraGroups];
       let delayIdx = 0;
 
       bodyHtml = `<div class="gallery-groups">${allGroups
         .map(groupName => {
-          const groupItems = items.filter(p => p.category === groupName);
+          const groupItems = subset.filter(x => x.category === groupName);
           if (!groupItems.length) return '';
-          const groupHtml = `
+          return `
             <div class="gallery-group">
               <div class="gallery-group-head">
                 <h3>${groupName}</h3>
-                <span class="mood">${countLabel(groupItems.length)}</span>
+                <span class="mood">${countLabel(groupItems.length, unit)}</span>
               </div>
               <div class="polaroids">
-                ${groupItems.map((p, n) => renderPolaroid(p, n, delayIdx++)).join('')}
+                ${groupItems.map((item, n) => renderCard(item, n, delayIdx++, isVideo)).join('')}
               </div>
             </div>`;
-          return groupHtml;
         })
         .join('')}</div>`;
     } else {
-      bodyHtml = `<div class="polaroids">${items.map((p, n) => renderPolaroid(p, n, n)).join('')}</div>`;
+      bodyHtml = `<div class="polaroids">${subset.map((item, n) => renderCard(item, n, n, isVideo)).join('')}</div>`;
     }
 
     stageEl.innerHTML = `
@@ -133,18 +181,18 @@ export function initGallery(shelfEl, stageEl, categories, photos) {
         <button type="button" class="folder-back-btn glass" data-back>
           <span aria-hidden="true">←</span> Kembali ke folder
         </button>
-        <span class="stage-badge mood">${countLabel(items.length)}</span>
+        <span class="stage-badge mood">${countLabel(subset.length, unit)}</span>
       </div>
       <button type="button" class="folder-hero glass" data-back aria-expanded="true" aria-label="Tutup folder ${cat}">
         <span class="mini-folder-3d" aria-hidden="true">
           <span class="mini-back"><span class="mini-tab"></span></span>
-          <span class="mini-peek">${renderPeeks(items)}</span>
+          <span class="mini-peek">${renderPeeks(subset, isVideo)}</span>
           <span class="mini-front"><span>${icon}</span></span>
         </span>
         <span class="folder-hero-text">
-          <span class="folder-hero-kicker">Folder Terbuka</span>
+          <span class="folder-hero-kicker">${isVideo ? 'Folder Video Terbuka' : 'Folder Foto Terbuka'}</span>
           <strong class="folder-hero-title">${cat}</strong>
-          <small class="folder-hero-sub">${countLabel(items.length)} · Ketuk header ini untuk menutup folder</small>
+          <small class="folder-hero-sub">${countLabel(subset.length, unit)} · Ketuk header ini untuk menutup folder</small>
         </span>
       </button>
       <div class="stage-content">
@@ -176,14 +224,11 @@ export function initGallery(shelfEl, stageEl, categories, photos) {
       });
     };
 
-    if (reducedMotion) {
-      reveal();
-    } else {
-      openTimer = setTimeout(reveal, 220);
-    }
+    if (reducedMotion) reveal();
+    else openTimer = setTimeout(reveal, 200);
   };
 
-  const closeFolder = () => {
+  const closeFolder = (restoreFocus = true) => {
     if (active === null) return;
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
@@ -199,62 +244,78 @@ export function initGallery(shelfEl, stageEl, categories, photos) {
       stageEl.innerHTML = '';
 
       shelfEl.hidden = false;
-      // Pastikan folder card langsung tampil rapi (tidak tersangkut reveal opacity 0)
       shelfEl.querySelectorAll('.folder-card').forEach(card => card.classList.add('in'));
       syncShelfState();
       requestAnimationFrame(() => {
         shelfEl.classList.remove('is-hidden');
-        if (prevBtn && typeof prevBtn.focus === 'function') {
+        if (restoreFocus && prevBtn && typeof prevBtn.focus === 'function') {
           prevBtn.focus({ preventScroll: true });
         }
       });
     };
 
-    if (reducedMotion) {
-      finish();
-    } else {
-      closeTimer = setTimeout(finish, 240);
-    }
+    if (reducedMotion) finish();
+    else closeTimer = setTimeout(finish, 220);
   };
+
+  // Ganti tab Galeri Foto <-> Galeri Video
+  tabsEl.addEventListener('click', e => {
+    const tab = e.target.closest('[data-media]');
+    if (!tab || tab.dataset.media === mediaMode) return;
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    clearTimeout(switchModeTimer);
+
+    mediaMode = tab.dataset.media;
+    active = null;
+    tabsEl.querySelectorAll('[data-media]').forEach(t =>
+      t.setAttribute('aria-selected', String(t === tab))
+    );
+
+    stageEl.classList.remove('is-open', 'is-closing');
+    stageEl.hidden = true;
+    stageEl.innerHTML = '';
+
+    shelfEl.hidden = false;
+    shelfEl.classList.add('is-hidden');
+    const apply = () => {
+      renderShelf(true);
+      requestAnimationFrame(() => shelfEl.classList.remove('is-hidden'));
+    };
+    if (reducedMotion) apply();
+    else switchModeTimer = setTimeout(apply, 160);
+  });
 
   shelfEl.addEventListener('click', e => {
     const btn = e.target.closest('.folder-card');
     if (!btn) return;
     const cat = btn.dataset.cat;
-    if (active === cat) closeFolder();
+    if (active === cat) closeFolder(true);
     else openFolder(cat, btn);
   });
 
   stageEl.addEventListener('click', e => {
     if (e.target.closest('[data-back]')) {
-      closeFolder();
+      closeFolder(true);
       return;
     }
     const card = e.target.closest('.polaroid');
     if (!card) return;
-    const p = photos[card.dataset.i];
-    openModal(
-      `<div class="modal-media">
-         <span class="photo-icon" aria-hidden="true">${p.icon || '📷'}</span>
-         <img src="${p.src}" alt="${p.caption}" onerror="this.remove()">
-       </div>
-       <div class="modal-meta-row">
-         <span class="mood">${p.category}</span>
-         <time class="modal-date">${fmtDate(p.date)}</time>
-       </div>
-       <h3 id="modalTitle">${p.caption}</h3>
-       <p class="modal-caption">Momen yang tersimpan dalam bab ${p.category.toLowerCase()} — ${fmtDate(p.date)}.</p>`,
-      { variant: 'gallery', labelledBy: 'modalTitle' }
-    );
+    const idx = Number(card.dataset.i);
+    if (card.dataset.kind === 'video') {
+      openVideoModal(videoItems[idx]);
+    } else {
+      openPhotoModal(photoItems[idx]);
+    }
   });
 
-  // Tekan Escape saat folder terbuka & modal sedang tertutup untuk kembali ke rak folder
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || active === null) return;
     const modalEl = document.getElementById('modal');
     if (modalEl && modalEl.classList.contains('is-open')) return;
-    closeFolder();
+    closeFolder(true);
   });
 
-  renderShelf();
+  renderTabs();
+  renderShelf(false);
 }

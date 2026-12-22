@@ -24,6 +24,7 @@
       <a href="#galeri">Galeri</a>
       <a href="#jurnal">Jurnal</a>
       <a href="#musik">Musik</a>
+      <a href="#kejutan">Kejutan</a>
     </div>
     <span class="nav-sep" aria-hidden="true"></span>
     <button type="button" id="themeToggle" class="theme-toggle" aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode Terang / Gelap">
@@ -38,10 +39,11 @@
   </nav>
 
   <main>
-    <!-- Hero + penghitung kebersamaan -->
+    <!-- Hero + jam liquid glass + penghitung kebersamaan -->
     <section id="beranda" class="hero">
       <p class="hero-date">26 Juni 2026</p>
       <h1>Nabil Rakha Haidar <span class="amp">&amp;</span> Tsaniya Nur Ash Shafa</h1>
+      <div id="heroClock" class="hero-clock" role="timer" aria-live="off" aria-label="Waktu saat ini">00:00:00</div>
       <div id="counter" class="counter"></div>
     </section>
 
@@ -61,7 +63,8 @@
 
     <section id="galeri">
       <h2>Galeri Kenangan</h2>
-      <p class="lead">Pilih folder kategori untuk membuka dan melihat foto kenangan yang keluar dari dalamnya.</p>
+      <p class="lead">Pilih tab Foto atau Video, lalu buka folder 3D untuk melihat kenangan yang keluar dari dalamnya.</p>
+      <div id="galleryMediaTabs" class="media-tabs" role="tablist" aria-label="Jenis galeri"></div>
       <div id="galleryBrowser" class="gallery-browser">
         <div id="galleryShelf" class="folder-shelf" role="region" aria-label="Folder kategori galeri"></div>
         <div id="galleryStage" class="folder-stage" aria-live="polite" hidden></div>
@@ -76,6 +79,12 @@
     <section id="musik">
       <h2>Lagu Kita</h2>
       <div id="player" class="player glass"></div>
+    </section>
+
+    <section id="kejutan">
+      <h2>Kejutan 26 Desember</h2>
+      <p class="lead">Sebuah hadiah spesial yang terkunci rapat sampai tepat tengah malam 26 Desember 2026 (00:00 WIB).</p>
+      <div id="surpriseCard" class="surprise glass"></div>
     </section>
   </main>
 

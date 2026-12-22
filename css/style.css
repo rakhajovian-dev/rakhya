@@ -75,6 +75,17 @@
   --folder-count-bg: rgba(var(--accent-rgb), 0.14);
   --folder-count-ink: var(--accent);
   --peek-shadow: 0 6px 14px rgba(56, 31, 40, 0.16);
+  --hero-clock-color: #3E2230;
+  --hero-clock-glow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 24px rgba(var(--accent-rgb), 0.18);
+  --video-surface: rgba(24, 14, 20, 0.9);
+  --video-ctrl-bg: rgba(255, 248, 250, 0.78);
+  --petal-main: #E86F8A;
+  --petal-mid: #F49CB0;
+  --petal-soft: #FFD0DC;
+  --petal-core: #FFE7A6;
+  --leaf-color: #5E9472;
+  --wrap-back: #EAD6DE;
+  --wrap-front: #FFF2F6;
 
   --grain-opacity: 0.16;
   --grain-blend: multiply;
@@ -159,6 +170,17 @@
   --folder-count-bg: rgba(var(--accent-rgb), 0.22);
   --folder-count-ink: #FFD5DF;
   --peek-shadow: 0 8px 18px rgba(0, 0, 0, 0.48);
+  --hero-clock-color: #F6ECF1;
+  --hero-clock-glow: 0 0 28px rgba(var(--accent-rgb), 0.34), 0 2px 14px rgba(255, 255, 255, 0.16);
+  --video-surface: rgba(10, 6, 12, 0.94);
+  --video-ctrl-bg: rgba(34, 20, 30, 0.82);
+  --petal-main: #F48CA4;
+  --petal-mid: #F8B0C2;
+  --petal-soft: #FFD7E2;
+  --petal-core: #FFE6A3;
+  --leaf-color: #6EA884;
+  --wrap-back: #3E2633;
+  --wrap-front: #563447;
 
   --grain-opacity: 0.09;
   --grain-blend: screen;
@@ -413,6 +435,24 @@ button {
   font-size: clamp(2.6rem, 10vw, 5.2rem);
   max-width: 12em;
 }
+/* Jam digital liquid glass di bawah nama — murni tipografi tanpa shape/box/border */
+.hero-clock {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-size: clamp(2.3rem, 9.2vw, 4.1rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.12em;
+  line-height: 1.05;
+  color: var(--hero-clock-color);
+  text-shadow: var(--hero-clock-glow);
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  transition: color 0.45s var(--ease-fluid), text-shadow 0.45s var(--ease-fluid);
+  user-select: none;
+}
 .amp {
   font-style: italic;
   color: var(--accent);
@@ -585,7 +625,114 @@ button {
   box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.28);
 }
 
-/* ===== Galeri: Folder 3D Liquid Glass + Foto Keluar (Pop-Out) ===== */
+/* ===== Galeri: Tab Foto/Video + Folder 3D Liquid Glass + Foto Keluar (Pop-Out) ===== */
+.media-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.2), transparent 58%),
+    var(--nav-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  max-width: 100%;
+}
+.media-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.3s var(--ease-fluid), color 0.3s var(--ease-fluid), transform 0.25s var(--ease-spring), box-shadow 0.3s var(--ease-fluid);
+}
+.media-tab:hover {
+  color: var(--ink);
+  background: var(--surface-soft-hover);
+}
+.media-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.3);
+}
+.tab-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+}
+.media-tab[aria-selected="true"] .tab-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: inherit;
+}
+[data-theme="dark"] .media-tab[aria-selected="true"] .tab-count {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* Pratinjau mini kartu video di dalam folder 3D */
+.peek-video .peek-play {
+  position: absolute;
+  bottom: 12px;
+  right: 8px;
+  z-index: 2;
+  font-size: 0.62rem;
+  line-height: 1;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 3px 8px rgba(var(--accent-rgb), 0.35);
+}
+
+/* Thumbnail kartu video di grid polaroid */
+.video-thumb video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-fluid);
+}
+.video-card:hover .video-thumb video {
+  transform: scale(1.05);
+}
+.play-badge {
+  position: absolute;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding-left: 2px;
+  background: rgba(var(--accent-rgb), 0.88);
+  color: var(--accent-contrast);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  transition: transform 0.35s var(--ease-spring), background 0.25s;
+}
+.video-card:hover .play-badge {
+  transform: scale(1.12);
+}
+
 .gallery-browser {
   position: relative;
 }
@@ -1192,6 +1339,30 @@ button {
 .modal-card[data-variant="gallery"] {
   width: min(560px, 100%);
 }
+/* Proportional Photo Modal (auto portrait vs landscape, tidak full-screen) */
+.modal-card[data-variant="photo"] {
+  width: fit-content;
+  min-width: min(320px, 86vw);
+  max-width: min(820px, 92vw);
+  padding: 20px 22px 22px;
+}
+.modal-card[data-variant="photo"].is-portrait {
+  max-width: min(440px, 86vw);
+}
+.modal-card[data-variant="photo"].is-landscape {
+  max-width: min(820px, 92vw);
+}
+/* Proportional Video Modal (Custom Liquid Glass Player) */
+.modal-card[data-variant="video"] {
+  width: min(820px, 92vw);
+  max-width: min(820px, 92vw);
+  padding: 20px 22px 22px;
+}
+.modal-card[data-variant="video"].is-portrait {
+  width: fit-content;
+  min-width: min(320px, 88vw);
+  max-width: min(460px, 88vw);
+}
 .modal-backdrop.is-open .modal-card {
   transform: translateY(0) scale(1);
   opacity: 1;
@@ -1268,6 +1439,227 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* Media Foto proporsional — object-fit: contain agar tidak terpotong */
+.modal-media-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: min(260px, 76vw);
+  min-height: 180px;
+  max-height: 70vh;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--photo-grad-1), var(--photo-grad-2));
+  border: 1px solid var(--glass-border);
+}
+.modal-card.is-portrait .modal-media-photo {
+  max-height: 74vh;
+}
+.modal-media-photo.is-loaded {
+  background: rgba(0, 0, 0, 0.08);
+}
+[data-theme="dark"] .modal-media-photo.is-loaded {
+  background: rgba(0, 0, 0, 0.34);
+}
+.modal-media-photo.is-loaded .photo-icon {
+  display: none;
+}
+.modal-media-photo .photo-icon {
+  font-size: 3.4rem;
+}
+.modal-media-photo img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 14px;
+}
+.modal-card.is-portrait .modal-media-photo img {
+  max-height: 74vh;
+}
+
+/* Custom Liquid Glass Video Player */
+.video-player {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.video-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-height: 72vh;
+  min-height: 200px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--video-surface);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.video-frame video {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: pointer;
+}
+.video-big-play {
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(var(--accent-rgb), 0.88);
+  color: var(--accent-contrast);
+  display: grid;
+  place-items: center;
+  padding-left: 3px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.25s var(--ease-fluid), transform 0.3s var(--ease-spring);
+}
+.video-big-play:hover {
+  transform: scale(1.08);
+}
+.video-player.is-playing .video-big-play {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.85);
+}
+.video-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: #FAF0F3;
+  background: linear-gradient(145deg, rgba(44, 24, 36, 0.92), rgba(22, 12, 20, 0.95));
+}
+.video-fallback[hidden] {
+  display: none;
+}
+.video-fallback p {
+  max-width: 36ch;
+  font-size: 0.92rem;
+  color: #E3CED6;
+}
+.video-controls {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--video-ctrl-bg);
+  border: 1px solid var(--glass-border-strong);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.video-controls.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.vbtn {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  transition: background 0.25s, color 0.25s, transform 0.25s var(--ease-spring);
+}
+.vbtn:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+.video-player .ic-pause { display: none; }
+.video-player .ic-play { display: block; }
+.video-player.is-playing .ic-pause { display: block; }
+.video-player.is-playing .ic-play { display: none; }
+.video-player .ic-muted { display: none; }
+.video-player .ic-vol { display: block; }
+.video-player.is-muted .ic-muted { display: block; }
+.video-player.is-muted .ic-vol { display: none; }
+.vtime {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.vseek, .vvol {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) var(--fill, 0%),
+    rgba(var(--accent-rgb), 0.22) var(--fill, 0%),
+    rgba(var(--accent-rgb), 0.22) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+.vseek { flex: 1 1 auto; min-width: 70px; }
+.vvol { flex: 0 0 72px; width: 72px; }
+.vseek::-webkit-slider-thumb, .vvol::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+.vseek::-moz-range-thumb, .vvol::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+@media (max-width: 520px) {
+  .video-controls {
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  .vvol {
+    display: none;
+  }
+  .media-tab {
+    padding: 8px 13px;
+    font-size: 0.85rem;
+    gap: 6px;
+  }
+  .modal-card[data-variant="photo"],
+  .modal-card[data-variant="video"] {
+    padding: 16px 14px 18px;
+  }
+  .video-frame, .video-frame video {
+    max-height: 62vh;
+  }
+  .modal-media-photo, .modal-media-photo img {
+    max-height: 64vh;
+  }
 }
 .modal-caption {
   color: var(--ink-soft);
@@ -1439,6 +1831,206 @@ input[type="range"] {
   display: block;
   font-weight: 400;
   color: var(--ink-muted);
+}
+
+/* ===== Kejutan 26 Desember 2026 + Buket Bunga Interaktif ===== */
+.surprise {
+  padding: clamp(24px, 4vw, 38px);
+  text-align: center;
+}
+.surprise-lock-badge {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  background: var(--badge-bg);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.16);
+}
+.surprise-lock-badge.is-open {
+  animation: gentlePulse 2.2s ease-in-out infinite;
+}
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+.surprise h3 {
+  font-size: clamp(1.7rem, 4.5vw, 2.2rem);
+  margin-bottom: 6px;
+}
+.surprise-sub {
+  color: var(--ink-soft);
+  max-width: 50ch;
+  margin: 0 auto 22px;
+}
+.countdown-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(6px, 2vw, 12px);
+  margin: 0 auto 24px;
+  max-width: 480px;
+}
+.cd-box {
+  flex: 1 1 0;
+  min-width: 56px;
+  padding: clamp(12px, 3vw, 16px) 6px;
+  border-radius: 18px;
+  background: var(--surface-soft);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.cd-box b {
+  display: block;
+  font-family: var(--serif);
+  font-size: clamp(1.85rem, 6vw, 2.6rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
+}
+.cd-box span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.cd-sep {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  color: var(--accent);
+  line-height: 1;
+  padding-bottom: 14px;
+}
+.surprise-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none;
+}
+
+/* Buket bunga interaktif saat kejutan terbuka */
+.surprise-opened {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  text-align: left;
+}
+@media (min-width: 720px) {
+  .surprise-opened {
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+  }
+}
+.bouquet-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 6px;
+  margin: 0 auto;
+  cursor: pointer;
+}
+.bouquet-svg {
+  overflow: visible;
+  filter: drop-shadow(0 12px 24px rgba(var(--accent-rgb), 0.22));
+  transition: transform 0.4s var(--ease-spring);
+}
+.bouquet-btn:hover .bouquet-svg {
+  transform: translateY(-4px) scale(1.03);
+}
+.bouquet-btn.is-blooming .bouquet-svg {
+  animation: bouquetBloom 0.75s var(--ease-spring);
+}
+@keyframes bouquetBloom {
+  0% { transform: scale(0.92) rotate(-4deg); }
+  40% { transform: scale(1.07) rotate(3deg); }
+  70% { transform: scale(0.99) rotate(-1.5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.bouquet-svg .wrap-back { fill: var(--wrap-back); stroke: rgba(var(--accent-rgb), 0.35); stroke-width: 1.5; }
+.bouquet-svg .wrap-front { fill: var(--wrap-front); stroke: rgba(var(--accent-rgb), 0.35); stroke-width: 1.5; }
+.bouquet-svg .wrap-ribbon { fill: var(--accent); }
+.bouquet-svg .wrap-knot { fill: var(--accent-contrast); opacity: 0.75; }
+.bouquet-svg .bouquet-leaves { fill: var(--leaf-color); opacity: 0.88; }
+.bouquet-svg .petal-main { fill: var(--petal-main); }
+.bouquet-svg .petal-mid { fill: var(--petal-mid); }
+.bouquet-svg .petal-soft { fill: var(--petal-soft); }
+.bouquet-svg .petal-core { fill: var(--petal-core); }
+.bouquet-svg .flower {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.5s var(--ease-spring);
+}
+.bouquet-btn.is-blooming .flower {
+  animation: flowerPop 0.65s var(--ease-spring);
+}
+.bouquet-btn.is-blooming .fl-2 { animation-delay: 0.06s; }
+.bouquet-btn.is-blooming .fl-3 { animation-delay: 0.12s; }
+@keyframes flowerPop {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+.bouquet-tap-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+.surprise-copy {
+  display: grid;
+  gap: 12px;
+}
+.wish-box {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.35rem, 3.8vw, 1.75rem);
+  line-height: 1.38;
+  color: var(--ink);
+  transition: opacity 0.25s var(--ease-fluid), transform 0.25s var(--ease-fluid);
+}
+.wish-box.is-swapping {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.surprise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+@media (max-width: 719px) {
+  .surprise-opened {
+    text-align: center;
+    justify-items: center;
+  }
+  .surprise-copy {
+    justify-items: center;
+  }
+  .surprise-copy .mood {
+    align-self: center;
+  }
+  .surprise-actions {
+    justify-content: center;
+  }
+}
+
+/* Layer hujan kelopak bunga saat kejutan dibuka */
+.petal-shower {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 90;
+  pointer-events: none;
 }
 
 .foot {

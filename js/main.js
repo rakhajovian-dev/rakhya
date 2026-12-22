@@ -1,5 +1,5 @@
 // Titik masuk: menyambungkan data ke tiap modul
-import { categories, photos } from './data/galleryData.js';
+import { photoFolders, photoItems, videoFolders, videoItems, surpriseConfig } from './data/galleryData.js';
 import { entries } from './data/journalData.js';
 import { tracks } from './data/playlistData.js';
 import { initCounter, initTimeline } from './modules/timeline.js';
@@ -8,6 +8,7 @@ import { initJournal } from './modules/journal.js';
 import { initMusicPlayer } from './modules/musicPlayer.js';
 import { initClockQuotesBg } from './modules/clockQuotesBg.js';
 import { initParticles } from './modules/particles.js';
+import { initSurprise } from './modules/surprise.js';
 
 const $ = id => document.getElementById(id);
 
@@ -16,10 +17,16 @@ initParticles($('bgParticles'));
 
 initCounter($('counter'));
 initTimeline($('timeline'));
-initGallery($('galleryShelf'), $('galleryStage'), categories, photos);
+initGallery($('galleryMediaTabs'), $('galleryShelf'), $('galleryStage'), {
+  photoFolders,
+  photoItems,
+  videoFolders,
+  videoItems,
+});
 initJournal($('journalList'), entries);
 initMusicPlayer($('player'), tracks);
-initClockQuotesBg($('clockCard'), $('quoteCard'), $('themeToggle'));
+initSurprise($('surpriseCard'), surpriseConfig);
+initClockQuotesBg($('clockCard'), $('quoteCard'), $('themeToggle'), $('heroClock'));
 
 // Tandai menu aktif sesuai bagian yang terlihat + scroll halus tab aktif di mobile
 const links = [...document.querySelectorAll('.nav a')];
@@ -42,7 +49,7 @@ const io = new IntersectionObserver(
 document.querySelectorAll('main section').forEach(s => io.observe(s));
 
 // Animasi masuk bertahap: tiap elemen muncul sekali saat terlihat
-const revealSel = 'section > h2, .lead, .today > *, .phase, .folder-card, .jcard, .player';
+const revealSel = 'section > h2, .lead, .today > *, .phase, .media-tabs, .folder-card, .jcard, .player, .surprise';
 document.querySelectorAll(revealSel).forEach(el => {
   el.classList.add('reveal');
   el.style.setProperty('--d', ([...el.parentElement.children].indexOf(el) % 6) * 0.07 + 's');

@@ -18,7 +18,7 @@ function saveThemeMode(mode) {
   } catch { /* abaikan jika storage diblokir */ }
 }
 
-export function initClockQuotesBg(clockEl, quoteEl, toggleBtn) {
+export function initClockQuotesBg(clockEl, quoteEl, toggleBtn, heroClockEl) {
   let ovP = null;
   let ovD = null;
   let mode = loadThemeMode();
@@ -94,8 +94,11 @@ export function initClockQuotesBg(clockEl, quoteEl, toggleBtn) {
 
   function tick() {
     const n = new Date();
-    q('[data-hm]').textContent = `${p2(n.getHours())}:${p2(n.getMinutes())}`;
-    q('[data-s]').textContent = p2(n.getSeconds());
+    const hm = `${p2(n.getHours())}:${p2(n.getMinutes())}`;
+    const sec = p2(n.getSeconds());
+    q('[data-hm]').textContent = hm;
+    q('[data-s]').textContent = sec;
+    if (heroClockEl) heroClockEl.textContent = `${hm}:${sec}`;
     q('[data-date]').textContent = n.toLocaleDateString('id-ID', {
       weekday: 'long',
       day: 'numeric',
