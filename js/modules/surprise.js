@@ -211,45 +211,6 @@ function buildFrontWrapSvg() {
       <path d="M74 166 L160 290 L166 196 Q116 176 74 166 Z" fill="url(#fwg)" stroke="var(--wrap-edge)" stroke-width="1.5" />
       <path d="M246 166 L160 290 L154 196 Q204 176 246 166 Z" fill="url(#fwg)" stroke="var(--wrap-edge)" stroke-width="1.5" />
       <path d="M104 178 Q160 206 216 178 L160 290 Z" fill="var(--wrap-sheen)" />
-      <!-- 4 aksen depan + ranting kecil di sudut bawah -->
-      <g class="front-accent front-left" fill="none" stroke="var(--leaf-stem)" stroke-width="1.8" stroke-linecap="round">
-        <path d="M78 245 Q70 212 92 188" />
-        <path d="M82 224 Q60 212 48 194" />
-      </g>
-      <g class="front-accent front-right" fill="none" stroke="var(--leaf-stem)" stroke-width="1.8" stroke-linecap="round">
-        <path d="M242 245 Q250 212 228 188" />
-        <path d="M238 224 Q260 212 272 194" />
-      </g>
-      <g class="front-accent flower-daisy" transform="translate(82 238) rotate(-12)">
-        <g fill="var(--daisy-petal)" stroke="var(--daisy-rim)" stroke-width="0.7">
-          <ellipse cx="0" cy="-10" rx="4" ry="8" />
-          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(72)" />
-          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(144)" />
-          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(216)" />
-          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(288)" />
-        </g>
-        <circle r="5.5" fill="var(--daisy-core)" />
-      </g>
-      <g class="front-accent flower-daisy" transform="translate(238 238) rotate(12)">
-        <g fill="var(--daisy-petal)" stroke="var(--daisy-rim)" stroke-width="0.7">
-          <ellipse cx="0" cy="-10" rx="4" ry="8" />
-          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(72)" />
-          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(144)" />
-          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(216)" />
-          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(288)" />
-        </g>
-        <circle r="5.5" fill="var(--daisy-core)" />
-      </g>
-      <g class="front-accent flower-rose" transform="translate(112 246) scale(.48) rotate(-16)">
-        <path d="M0 -30 C18 -30 28 -15 22 0 C16 14 6 18 0 18 C-6 18 -16 14 -22 0 C-28 -15 -18 -30 0 -30 Z" fill="var(--rose-outer)" stroke="var(--rose-edge)" />
-        <path d="M-12 -10 C-6 -24 14 -20 14 -5 C14 7 2 12 -8 8 C-16 4 -16 -4 -12 -10 Z" fill="var(--rose-mid)" />
-        <path d="M-7 -7 C0 -15 10 -8 7 0 C4 7 -5 7 -7 2 Z" fill="var(--rose-inner)" />
-      </g>
-      <g class="front-accent flower-rose" transform="translate(208 246) scale(.48) rotate(16)">
-        <path d="M0 -30 C18 -30 28 -15 22 0 C16 14 6 18 0 18 C-6 18 -16 14 -22 0 C-28 -15 -18 -30 0 -30 Z" fill="var(--rose-outer)" stroke="var(--rose-edge)" />
-        <path d="M-12 -10 C-6 -24 14 -20 14 -5 C14 7 2 12 -8 8 C-16 4 -16 -4 -12 -10 Z" fill="var(--rose-mid)" />
-        <path d="M-7 -7 C0 -15 10 -8 7 0 C4 7 -5 7 -7 2 Z" fill="var(--rose-inner)" />
-      </g>
       <!-- Pita timbul + ekor melengkung -->
       <g class="bouquet-ribbon">
         <path d="M150 226 Q128 248 112 276 Q126 270 136 278 Q144 252 158 230 Z" fill="var(--accent)" />
