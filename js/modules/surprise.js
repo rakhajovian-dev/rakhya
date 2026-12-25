@@ -73,6 +73,22 @@ function buildFoliageSvg() {
         <path d="M160 98 Q144 74 148 52 Q162 66 160 98 Z" fill="var(--leaf-light)" stroke="var(--leaf-vein)" stroke-width="0.9" />
         <path d="M160 98 Q176 74 172 52 Q158 66 160 98 Z" fill="var(--leaf-dark)" stroke="var(--leaf-vein)" stroke-width="0.9" />
       </g>
+      <!-- Tangkai eucalyptus tambahan membentuk kipas lebar & tinggi -->
+      <g class="foliage-group foliage-extra">
+        <path d="M148 216 Q122 142 112 66" fill="none" stroke="var(--leaf-stem)" stroke-width="1.9" stroke-linecap="round" />
+        <path d="M172 216 Q198 142 208 66" fill="none" stroke="var(--leaf-stem)" stroke-width="1.9" stroke-linecap="round" />
+        <path d="M156 206 Q150 128 160 50" fill="none" stroke="var(--leaf-stem)" stroke-width="1.7" stroke-linecap="round" />
+        <g fill="var(--leaf-light)" stroke="var(--leaf-vein)" stroke-width="0.8">
+          <ellipse cx="119" cy="88" rx="13" ry="7" transform="rotate(-54 119 88)" />
+          <ellipse cx="126" cy="116" rx="14" ry="8" transform="rotate(-42 126 116)" />
+          <ellipse cx="136" cy="146" rx="15" ry="8" transform="rotate(-34 136 146)" />
+          <ellipse cx="201" cy="88" rx="13" ry="7" transform="rotate(54 201 88)" />
+          <ellipse cx="194" cy="116" rx="14" ry="8" transform="rotate(42 194 116)" />
+          <ellipse cx="184" cy="146" rx="15" ry="8" transform="rotate(34 184 146)" />
+          <ellipse cx="158" cy="76" rx="12" ry="7" transform="rotate(-70 158 76)" />
+          <ellipse cx="162" cy="108" rx="13" ry="7.5" transform="rotate(70 162 108)" />
+        </g>
+      </g>
     </svg>`;
 }
 
@@ -147,7 +163,6 @@ function buildMidFlowersSvg() {
       <!-- Daisy / Chamomile -->
       ${daisy(86, 146, 15, -8)}
       ${daisy(234, 146, 15, 10)}
-      ${daisy(160, 74, 11, 0)}
     </svg>`;
 }
 
@@ -196,6 +211,45 @@ function buildFrontWrapSvg() {
       <path d="M74 166 L160 290 L166 196 Q116 176 74 166 Z" fill="url(#fwg)" stroke="var(--wrap-edge)" stroke-width="1.5" />
       <path d="M246 166 L160 290 L154 196 Q204 176 246 166 Z" fill="url(#fwg)" stroke="var(--wrap-edge)" stroke-width="1.5" />
       <path d="M104 178 Q160 206 216 178 L160 290 Z" fill="var(--wrap-sheen)" />
+      <!-- 4 aksen depan + ranting kecil di sudut bawah -->
+      <g class="front-accent front-left" fill="none" stroke="var(--leaf-stem)" stroke-width="1.8" stroke-linecap="round">
+        <path d="M78 245 Q70 212 92 188" />
+        <path d="M82 224 Q60 212 48 194" />
+      </g>
+      <g class="front-accent front-right" fill="none" stroke="var(--leaf-stem)" stroke-width="1.8" stroke-linecap="round">
+        <path d="M242 245 Q250 212 228 188" />
+        <path d="M238 224 Q260 212 272 194" />
+      </g>
+      <g class="front-accent flower-daisy" transform="translate(82 238) rotate(-12)">
+        <g fill="var(--daisy-petal)" stroke="var(--daisy-rim)" stroke-width="0.7">
+          <ellipse cx="0" cy="-10" rx="4" ry="8" />
+          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(72)" />
+          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(144)" />
+          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(216)" />
+          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(288)" />
+        </g>
+        <circle r="5.5" fill="var(--daisy-core)" />
+      </g>
+      <g class="front-accent flower-daisy" transform="translate(238 238) rotate(12)">
+        <g fill="var(--daisy-petal)" stroke="var(--daisy-rim)" stroke-width="0.7">
+          <ellipse cx="0" cy="-10" rx="4" ry="8" />
+          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(72)" />
+          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(144)" />
+          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(216)" />
+          <ellipse cx="0" cy="-10" rx="4" ry="8" transform="rotate(288)" />
+        </g>
+        <circle r="5.5" fill="var(--daisy-core)" />
+      </g>
+      <g class="front-accent flower-rose" transform="translate(112 246) scale(.48) rotate(-16)">
+        <path d="M0 -30 C18 -30 28 -15 22 0 C16 14 6 18 0 18 C-6 18 -16 14 -22 0 C-28 -15 -18 -30 0 -30 Z" fill="var(--rose-outer)" stroke="var(--rose-edge)" />
+        <path d="M-12 -10 C-6 -24 14 -20 14 -5 C14 7 2 12 -8 8 C-16 4 -16 -4 -12 -10 Z" fill="var(--rose-mid)" />
+        <path d="M-7 -7 C0 -15 10 -8 7 0 C4 7 -5 7 -7 2 Z" fill="var(--rose-inner)" />
+      </g>
+      <g class="front-accent flower-rose" transform="translate(208 246) scale(.48) rotate(16)">
+        <path d="M0 -30 C18 -30 28 -15 22 0 C16 14 6 18 0 18 C-6 18 -16 14 -22 0 C-28 -15 -18 -30 0 -30 Z" fill="var(--rose-outer)" stroke="var(--rose-edge)" />
+        <path d="M-12 -10 C-6 -24 14 -20 14 -5 C14 7 2 12 -8 8 C-16 4 -16 -4 -12 -10 Z" fill="var(--rose-mid)" />
+        <path d="M-7 -7 C0 -15 10 -8 7 0 C4 7 -5 7 -7 2 Z" fill="var(--rose-inner)" />
+      </g>
       <!-- Pita timbul + ekor melengkung -->
       <g class="bouquet-ribbon">
         <path d="M150 226 Q128 248 112 276 Q126 270 136 278 Q144 252 158 230 Z" fill="var(--accent)" />
@@ -519,12 +573,16 @@ export function initSurprise(container, config) {
         <div class="surprise-stage" data-phase="reveal" hidden>
           <button type="button" class="bouquet-3d-wrap" data-bouquet aria-label="Ketuk buket bunga 3D untuk mekar dan tabur kelopak">
             <div class="bouquet-3d" data-bouquet-3d>
-              <div class="b-layer b-layer-wrap-back">${buildBackWrapSvg()}</div>
-              <div class="b-layer b-layer-foliage">${buildFoliageSvg()}</div>
-              <div class="b-layer b-layer-baby">${buildBabysBreathSvg()}</div>
-              <div class="b-layer b-layer-mid">${buildMidFlowersSvg()}</div>
-              <div class="b-layer b-layer-rose">${buildHeroRosesSvg()}</div>
-              <div class="b-layer b-layer-wrap-front">${buildFrontWrapSvg()}</div>
+              <div class="b-layer b-layer-back">
+                ${buildBackWrapSvg()}
+                ${buildFoliageSvg()}
+                ${buildBabysBreathSvg()}
+              </div>
+              <div class="b-layer b-layer-mid">
+                ${buildMidFlowersSvg()}
+                ${buildHeroRosesSvg()}
+              </div>
+              <div class="b-layer b-layer-front">${buildFrontWrapSvg()}</div>
             </div>
             <span class="bouquet-tap-hint">Ketuk atau goyangkan buket bunga 3D</span>
           </button>

@@ -2273,7 +2273,7 @@ body.gift-overlay-open {
 }
 .bouquet-3d {
   position: relative;
-  width: min(300px, 82vw);
+  width: clamp(230px, 38vw, 320px);
   aspect-ratio: 320 / 300;
   transform-style: preserve-3d;
   transform: rotateX(var(--bx, 0deg)) rotateY(var(--by, 0deg));
@@ -2284,25 +2284,49 @@ body.gift-overlay-open {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transition: transform 0.6s var(--ease-spring);
+  opacity: var(--layer-opacity, 1);
+  transform: translateZ(var(--layer-z, 0px)) scale(var(--layer-scale, 1));
+  transition: transform 0.6s var(--ease-spring), opacity 0.45s var(--ease-fluid);
+  will-change: transform, opacity;
 }
 .b-svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   overflow: visible;
 }
 /* Kedalaman tiap lapisan 3D */
-.b-layer-wrap-back  { transform: translateZ(-32px); }
-.b-layer-foliage    { transform: translateZ(-20px); }
-.b-layer-baby       { transform: translateZ(-6px); }
-.b-layer-mid        { transform: translateZ(12px); }
-.b-layer-rose       { transform: translateZ(28px); }
-.b-layer-wrap-front { transform: translateZ(42px); }
+.b-layer-back {
+  --layer-z: -38px;
+  --layer-scale: 0.88;
+  --layer-opacity: 0.78;
+  filter: brightness(0.78) saturate(0.86) contrast(0.94);
+}
+.b-layer-mid {
+  --layer-z: 4px;
+  --layer-scale: 0.96;
+  --layer-opacity: 0.94;
+  filter: brightness(0.96) saturate(1.04) contrast(1.04);
+}
+.b-layer-front {
+  --layer-z: 46px;
+  --layer-scale: 1.04;
+  --layer-opacity: 1;
+  filter: brightness(1.08) saturate(1.12) contrast(1.08)
+    drop-shadow(0 8px 10px rgba(68, 28, 43, 0.18));
+}
 
 /* Respon berbeda per jenis bunga saat diklik/mekar */
-.bouquet-3d-wrap.is-blooming .b-layer-foliage {
-  animation: foliageShift 0.9s var(--ease-spring);
+.bouquet-3d-wrap.is-blooming .b-layer-back {
+  animation: backLayerBloom 0.9s var(--ease-spring);
+}
+.bouquet-3d-wrap.is-blooming .b-layer-mid {
+  animation: midLayerBloom 0.9s var(--ease-spring) 75ms;
+}
+.bouquet-3d-wrap.is-blooming .b-layer-front {
+  animation: frontLayerBloom 0.9s var(--ease-spring) 150ms;
 }
 .bouquet-3d-wrap.is-blooming .flower-rose {
   transform-box: fill-box;
@@ -2324,10 +2348,20 @@ body.gift-overlay-open {
   transform-origin: center;
   animation: babyTwinkle 0.8s ease-in-out;
 }
-@keyframes foliageShift {
-  0% { transform: translateZ(-20px) scale(0.96); }
-  50% { transform: translateZ(-34px) scale(1.06); }
-  100% { transform: translateZ(-20px) scale(1); }
+@keyframes backLayerBloom {
+  0% { transform: translateZ(-38px) scale(0.88); opacity: 0.78; }
+  45% { transform: translateZ(-48px) scale(0.98); opacity: 0.9; }
+  100% { transform: translateZ(-38px) scale(0.88); opacity: 0.78; }
+}
+@keyframes midLayerBloom {
+  0% { transform: translateZ(4px) scale(0.96); opacity: 0.94; }
+  45% { transform: translateZ(-5px) scale(1.05); opacity: 1; }
+  100% { transform: translateZ(4px) scale(0.96); opacity: 0.94; }
+}
+@keyframes frontLayerBloom {
+  0% { transform: translateZ(46px) scale(1.04); opacity: 1; }
+  45% { transform: translateZ(58px) scale(1.12); opacity: 1; }
+  100% { transform: translateZ(46px) scale(1.04); opacity: 1; }
 }
 @keyframes roseBloom {
   0% { scale: 0.82; }
@@ -2482,9 +2516,6 @@ body.gift-overlay-open {
 @media (max-width: 430px) {
   .gift-overlay {
     padding: 14px 12px 24px;
-  }
-  .bouquet-3d {
-    width: min(260px, 80vw);
   }
   .surprise-headline {
     gap: 6px;
