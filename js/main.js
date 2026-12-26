@@ -25,7 +25,14 @@ initGallery($('galleryMediaTabs'), $('galleryShelf'), $('galleryStage'), {
 });
 initJournal($('journalList'), entries);
 initMusicPlayer($('player'), tracks);
-initSurprise($('surpriseCard'), surpriseConfig);
+initSurprise($('surpriseCard'), {
+  ...surpriseConfig,
+  headline: 'Happyy 184 days sayang🤍',
+  messages: [
+    'Terima kasih ya sayang sudah bertahan, saling jaga, dan bikin hari-hari terasa lebih hangat dari awal kita kenal sampai enam bulan ini.',
+    'Harapanku ke depannya, semoga kita makin dewasa, makin saling mengerti, dan selalu dikuatkan buat mewujudkan semua rencana kita berdua—loveee uuuu sayanggggg.',
+  ],
+});
 initClockQuotesBg($('clockCard'), $('quoteCard'), $('themeToggle'), $('heroClock'), $('heroDate'));
 
 // Tandai menu aktif sesuai bagian yang terlihat + scroll halus tab aktif di mobile
